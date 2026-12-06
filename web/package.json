@@ -1,0 +1,30 @@
+{
+  "name": "sqlite-lab-web",
+  "version": "0.1.0-dev",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "fiddle": "node scripts/copy-fiddle.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "predev": "npm run fiddle",
+    "dev": "astro dev --host 127.0.0.1",
+    "prebuild": "npm run fiddle",
+    "build": "astro build",
+    "check": "astro check",
+    "preview": "astro preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "astro": "7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/node": "26.6.11",
+    "prettier": "3.10.2",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "~6.0.3"
+  }
+}

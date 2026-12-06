@@ -1,0 +1,53 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  const lessons = (await getCollection('lessons')).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+  return lessons.map((lesson, index) => ({
+    params: { id: lesson.id },
+    props: { lesson, previous: lessons[index - 1], next: lessons[index + 1] },
+  }));
+}
+
+const { lesson, previous, next } = Astro.props;
+const { Content } = await render(lesson);
+---
+
+<Layout title={lesson.data.title} description={lesson.data.summary}>
+  <div class="lesson-layout">
+    <article class="prose">
+      <p class="eyebrow">
+        Lab {lesson.data.order} · {lesson.data.minutes} min · tested on{' '}
+        {lesson.data.testedOn}
+      </p>
+      <h1>{lesson.data.title}</h1>
+      <Content />
+      <nav class="pager" aria-label="Lab navigation">
+        {previous && (
+          <a href={`/lessons/${previous.id}/`}>← {previous.data.title}</a>
+        )}
+        {next && <a href={`/lessons/${next.id}/`}>{next.data.title} →</a>}
+      </nav>
+    </article>
+    <aside class="shell-pane" aria-label="SQLite shell">
+      <iframe
+        src="/shell/"
+        title="SQLite shell (WebAssembly)"
+        loading="lazy"
+      ></iframe>
+      <p>
+        Runs in your browser; nothing is sent anywhere.{' '}
+        <a href="/shell/" target="_blank" rel="noopener">
+          Open full page
+        </a>
+      </p>
+    </aside>
+  </div>
+  <p class="copy-status" role="status" aria-live="polite"></p>
+  <script>
+    import '../../scripts/copy-buttons';
+  </script>
+</Layout>

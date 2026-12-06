@@ -1,1 +1,6 @@
 build/
+node_modules/
+web/dist/
+web/.astro/
+web/public/shell/
+.DS_Store

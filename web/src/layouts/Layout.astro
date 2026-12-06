@@ -1,0 +1,45 @@
+---
+import '../styles/global.css';
+interface Props {
+  title: string;
+  description?: string;
+}
+const {
+  title,
+  description = 'Hands-on SQLite and database concepts labs. Type every command yourself, in your browser or in the sqlite3 shell on your own machine.',
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title} · SQLite Lab</title>
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="SQLite Lab home">
+        sqlite lab<span>.</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="/">Labs</a>
+        <a href="/shell/">Open the shell</a>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      Type it yourself: you learn the commands by running them. Lessons use the
+      portable subset of SQLite.
+    </footer>
+  </body>
+</html>
