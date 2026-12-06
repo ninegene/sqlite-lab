@@ -1,0 +1,69 @@
+# Builds the SQLite fiddle shell from source, to prove the build steps work on
+# a clean Linux runner. The result is uploaded as an artifact only; nothing is
+# deployed from here.
+name: build-fiddle
+
+on:
+  pull_request:
+    paths:
+      - scripts/build-fiddle.sh
+      - .github/workflows/build-fiddle.yml
+  push:
+    branches: [main]
+    paths:
+      - scripts/build-fiddle.sh
+      - .github/workflows/build-fiddle.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-fiddle-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Emscripten 7.0.1 is what the script was developed against (checked
+      # 2026-12-05; the newest emsdk tag then was 7.0.3).
+      - uses: mymindstorm/setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984 # v16
+        with:
+          version: 7.0.1
+
+      - name: Install wabt (wasm-strip)
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends wabt
+
+      - name: Show tool versions
+        run: |
+          emcc --version | head -n 1
+          wasm-strip --version
+          wasm-opt --version
+          make --version | head -n 1
+
+      - name: Build fiddle
+        run: scripts/build-fiddle.sh --out build/fiddle
+
+      - name: Check the output
+        run: |
+          set -euo pipefail
+          cd build/fiddle
+          for f in index.html fiddle.js fiddle-worker.js fiddle-module.js fiddle-module.wasm sqlite3-opfs-async-proxy.js; do
+            test -s "$f" || { echo "missing or empty: $f"; exit 1; }
+          done
+          # WebAssembly magic bytes: 00 61 73 6d
+          test "$(head -c 4 fiddle-module.wasm | od -An -tx1 | tr -d ' \n')" = "0061736d"
+          ls -l
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fiddle
+          path: build/fiddle
+          if-no-files-found: error
+          retention-days: 14
