@@ -113,11 +113,11 @@ find_wasm_opt() {
 
 # Shallow-clone the release tag, or check that an existing checkout has it.
 fetch_source() {
-	local src="$1" tag="$2" have
+	local src="$1" tag="$2"
 	if [[ -d "${src}/.git" ]]; then
-		have="$(git -C "${src}" describe --tags --exact-match 2>/dev/null || true)"
-		[[ "${have}" == "${tag}" ]] ||
-			die "${src} is at '${have:-no tag}', not ${tag}; remove it and rerun"
+		# A commit can carry several tags (SQLite also tags "release").
+		git -C "${src}" tag --points-at HEAD | grep -Fxq -- "${tag}" ||
+			die "${src} is not at ${tag}; remove it and rerun"
 		log "using existing checkout ${src} (${tag})"
 	else
 		git clone --depth 1 --branch "${tag}" "${SQLITE_REPO}" "${src}"
@@ -135,6 +135,8 @@ generate_amalgamation() {
 
 write_config_make() {
 	local src="$1" emcc="$2" strip="$3" opt="$4"
+	# With an emsdk, configure already wrote this file, read-only.
+	rm -f "${src}/ext/wasm/config.make"
 	printf '%s\n' \
 		"bin.bash = /bin/bash" \
 		"bin.emcc = ${emcc}" \
@@ -159,7 +161,7 @@ copy_runtime_files() {
 	mkdir -p "${out}"
 	for file in ${RUNTIME_FILES}; do
 		[[ -f "${src}/ext/wasm/fiddle/${file}" ]] || die "build did not produce ${file}"
-		cp "${src}/ext/wasm/fiddle/${file}" "${out}/${file}"
+		cp -f "${src}/ext/wasm/fiddle/${file}" "${out}/${file}"
 	done
 }
 

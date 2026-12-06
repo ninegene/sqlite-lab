@@ -40,11 +40,13 @@ jobs:
       - name: Install wabt (wasm-strip)
         run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends wabt
 
+      # emsdk bundles binaryen but does not put wasm-opt on PATH.
       - name: Show tool versions
         run: |
+          echo "WASM_OPT=${EMSDK}/upstream/bin/wasm-opt" >> "${GITHUB_ENV}"
           emcc --version | head -n 1
           wasm-strip --version
-          wasm-opt --version
+          "${EMSDK}/upstream/bin/wasm-opt" --version
           make --version | head -n 1
 
       - name: Build fiddle
