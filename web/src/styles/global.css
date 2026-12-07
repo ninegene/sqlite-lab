@@ -9,6 +9,7 @@
   background: #f7f6f1;
   font-synthesis: none;
   --ink: #152a2d;
+  --header: #1d5560;
   --muted: #55686a;
   --green: #19664e;
   --line: #d9ddd5;
@@ -63,13 +64,24 @@ pre,
 .site-footer a {
   color: #e9efe9;
 }
+.site-header {
+  background: var(--header);
+  align-items: center;
+}
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-weight: 700;
   text-decoration: none;
 }
-.brand span {
-  color: #7fd1b0;
+.brand img {
+  display: block;
+  border-radius: 6px;
+}
+.brand-name span {
+  color: #9be3c6;
 }
 .site-header nav {
   display: flex;
@@ -129,10 +141,37 @@ h1 {
   grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
 }
+/* The drag handle only exists in the two-column layout. */
+.split-handle {
+  display: none;
+}
 @media (min-width: 1100px) {
   .lesson-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    /* split-pane.ts replaces these widths while you drag the handle. */
+    grid-template-columns: minmax(16rem, 1fr) 1.5rem minmax(16rem, 1fr);
+    column-gap: 0;
     align-items: start;
+  }
+  .split-handle {
+    display: block;
+    align-self: stretch;
+    cursor: col-resize;
+    touch-action: none;
+    background: linear-gradient(var(--line), var(--line)) center / 2px 100%
+      no-repeat;
+  }
+  .split-handle:hover,
+  .split-handle:focus-visible,
+  .lesson-layout.dragging .split-handle {
+    background-image: linear-gradient(var(--green), var(--green));
+    background-size: 4px 100%;
+    outline: none;
+  }
+  .lesson-layout.dragging {
+    user-select: none;
+  }
+  .lesson-layout.dragging iframe {
+    pointer-events: none;
   }
   .shell-pane {
     position: sticky;

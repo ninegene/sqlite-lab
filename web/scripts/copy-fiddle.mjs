@@ -6,6 +6,7 @@
 // into fiddle.css and the page links to it.
 import {
   chmodSync,
+  copyFileSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -14,6 +15,8 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+
+const extras = fileURLToPath(new URL('./fiddle-extras/', import.meta.url));
 
 const source = fileURLToPath(new URL('../../build/fiddle/', import.meta.url));
 const target = fileURLToPath(new URL('../public/shell/', import.meta.url));
@@ -40,9 +43,27 @@ if (styles.length !== 1) {
   );
   process.exit(1);
 }
-writeFileSync(`${target}fiddle.css`, styles[0][1].trim() + '\n');
+// A drag handle between the input and output panels. The script and its styles are
+// separate files because the page's policy allows no inline code.
+const splitterCss = readFileSync(`${extras}splitter.css`, 'utf8');
+writeFileSync(`${target}fiddle.css`, styles[0][1].trim() + '\n' + splitterCss);
+copyFileSync(`${extras}splitter.js`, `${target}splitter.js`);
+
+const handle =
+  '<div id="splitter" role="separator" aria-label="Resize the input and output panels" ' +
+  'aria-valuemin="10" aria-valuemax="90" aria-valuenow="33" tabindex="0"></div>\n        ';
+const outputZone = "<fieldset class='zone-wrapper output'>";
+if (html.split(outputZone).length !== 2 || !html.includes('</body>')) {
+  console.error(
+    "Fiddle's index.html no longer has the markup the splitter needs.",
+  );
+  process.exit(1);
+}
 writeFileSync(
   page,
-  html.replace(styles[0][0], '<link rel="stylesheet" href="fiddle.css" />'),
+  html
+    .replace(styles[0][0], '<link rel="stylesheet" href="fiddle.css" />')
+    .replace(outputZone, handle + outputZone)
+    .replace('</body>', '<script src="splitter.js" defer></script>\n</body>'),
 );
 console.log(`Copied fiddle to ${target}`);
