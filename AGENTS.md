@@ -32,6 +32,16 @@ Commits); CI repeats them in the `checks` job. Tool versions are pinned in
 - CI: `.github/workflows/ci.yml` builds fiddle on Linux, uploads it as an
   artifact, then checks and builds the site with it.
 
+## Version check
+
+`.github/workflows/version-check.yml` runs monthly (and by hand) and keeps one
+"Outdated versions" issue open while something Dependabot can't update is behind:
+the tools in `mise.toml`, Node.js against its newest LTS, the SQLite tag in
+`scripts/build-fiddle.sh`, and the Emscripten version in `ci.yml` and `deploy.yml`.
+`just versions` runs `scripts/check-versions.mjs` locally; its tests run in the
+`checks` job. A newer SQLite means re-running every lab in the rebuilt shell and in
+a native `sqlite3`, then updating each lab's `testedOn`.
+
 ## Resizable panels
 
 Two drag handles, both pointer and keyboard (arrow keys, Home or double-click
