@@ -64,7 +64,7 @@ jobs:
         env:
           REF: ${{ inputs.ref }}
         run: |
-          if printf '%s' "$REF" | grep -qE '^[0-9a-fA-F]{7,39}$'; then
+          if grep -qE '^[0-9a-fA-F]{7,39}$' <<<"$REF"; then
             echo "::error::The ref looks like an abbreviated commit SHA. Use the full SHA (git rev-parse <short sha>), a branch or a tag."
             exit 1
           fi
