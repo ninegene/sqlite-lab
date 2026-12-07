@@ -32,7 +32,7 @@ case "$subject" in
 "Merge "* | "Revert "* | "fixup! "* | "squash! "*) exit 0 ;;
 esac
 
-if ! printf '%s\n' "$subject" | grep -qE "^($TYPES)(\([a-z0-9._/-]+\))?!?: [^ ].{0,100}\$"; then
+if ! grep -qE "^($TYPES)(\([a-z0-9._/-]+\))?!?: [^ ].{0,100}\$" <<<"$subject"; then
 	echo "Commit message must look like: <type>(<optional scope>): <description>" >&2
 	echo "  types: ${TYPES//|/ }" >&2
 	echo "  got:   $subject" >&2

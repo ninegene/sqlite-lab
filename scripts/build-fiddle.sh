@@ -116,7 +116,7 @@ fetch_source() {
 	local src="$1" tag="$2"
 	if [[ -d "${src}/.git" ]]; then
 		# A commit can carry several tags (SQLite also tags "release").
-		git -C "${src}" tag --points-at HEAD | grep -Fxq -- "${tag}" ||
+		grep -Fxq -- "${tag}" <<<"$(git -C "${src}" tag --points-at HEAD)" ||
 			die "${src} is not at ${tag}; remove it and rerun"
 		log "using existing checkout ${src} (${tag})"
 	else
