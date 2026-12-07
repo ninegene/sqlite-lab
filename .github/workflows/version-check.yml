@@ -1,0 +1,65 @@
+name: version-check
+
+# Monthly check of the versions Dependabot can't update: the tools pinned in mise.toml,
+# Node.js against its newest LTS, the SQLite release the shell is built from and the
+# Emscripten version in the CI and deploy workflows. Opens or updates one issue while
+# something is behind and closes it when everything is current. It only reads files and
+# opens issues; it never changes the repository.
+on:
+  schedule:
+    - cron: "0 13 1 * *" # The 1st of each month, 13:00 UTC (05:00 or 06:00 Pacific)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: version-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      GITHUB_TOKEN: ${{ github.token }}
+      TITLE: Outdated versions
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+
+      - name: Check versions
+        id: check
+        run: |
+          set +e
+          node scripts/check-versions.mjs > report.md
+          status=$?
+          set -e
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          if [ "$status" -ge 2 ]; then exit "$status"; fi
+
+      - name: Open, update or close the issue
+        env:
+          STATUS: ${{ steps.check.outputs.status }}
+        run: |
+          number="$(gh issue list --state open --author 'app/github-actions' \
+            --search "\"$TITLE\" in:title" --json number,title \
+            --jq "map(select(.title == env.TITLE)) | .[0].number // empty")"
+          if [ "$STATUS" = 1 ]; then
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body-file report.md
+            else
+              gh issue create --title "$TITLE" --body-file report.md
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "$(cat report.md)"
+          fi

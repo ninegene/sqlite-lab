@@ -65,6 +65,11 @@ infra:
     npm run typecheck --prefix infra/pulumi
     npm test --prefix infra/pulumi
 
+# Compare the pinned tools, Node.js, SQLite and Emscripten with their newest releases (needs network; exit 1 means something is behind).
+[group('quality')]
+versions:
+    node scripts/check-versions.mjs
+
 # Scan the working tree and the git history for secrets with gitleaks.
 [group('quality')]
 secrets:

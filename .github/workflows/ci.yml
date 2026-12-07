@@ -43,6 +43,9 @@ jobs:
       # The prettier hook runs web's own pinned version.
       - run: npm ci --prefix web
 
+      - name: Test the version-check script
+        run: node --test scripts/check-versions.test.mjs
+
       - name: Run the pre-commit checks on every file
         run: lefthook run pre-commit --all-files
 
