@@ -1,0 +1,21 @@
+{
+  "name": "sqlite-lab-infra",
+  "private": true,
+  "description": "Pulumi program for sqlite-lab.ninegene.com (S3, CloudFront, ACM, Route 53 records, deploy role). See ../README.md.",
+  "main": "index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"functions/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "dependencies": {
+    "@pulumi/aws": "^7.55.0",
+    "@pulumi/pulumi": "^3.279.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^6.0.3"
+  }
+}

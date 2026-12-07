@@ -9,8 +9,10 @@ Read the workspace `AGENTS.md` first; this file only adds repo specifics.
 
 ## Current state
 
-The fiddle build, an Astro site (`web/`) and four browser labs exist. The Pulumi
-infra, deploy workflow and ninegene.com listing do not.
+The fiddle build, an Astro site (`web/`), four browser labs and a Pulumi program
+(`infra/pulumi`) exist. The Pulumi stack has not been created or applied, and
+the deploy workflow and ninegene.com listing do not exist. `infra/README.md` has
+the setup steps; every AWS write needs the user's go-ahead.
 
 ## Commands
 
@@ -42,6 +44,8 @@ forbids.
 
 - Lessons use the portable SQLite subset: single-quoted strings, no `LIMIT` on
   `UPDATE`/`DELETE`, no exact page or file sizes, and a "tested on" version line.
-- Hosting needs `'wasm-unsafe-eval'` in `script-src`, and a hash (or
-  `'unsafe-inline'`) in `style-src` for fiddle's one inline `<style>`.
+- Hosting: `/shell/*` has its own CloudFront headers with `'wasm-unsafe-eval'` in
+  `script-src` and `frame-ancestors 'self'`; everything else is stricter. No page
+  may need `'unsafe-inline'`: `web/scripts/copy-fiddle.mjs` moves fiddle's inline
+  `<style>` into `fiddle.css`, and `npm run check:csp --prefix web` enforces it.
 - Do not commit `build/`.
