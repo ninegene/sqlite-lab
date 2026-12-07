@@ -1,0 +1,33 @@
+# Git hooks, run by lefthook (https://lefthook.dev). Install once per clone: `just install`.
+# CI runs the same checks (the `checks` job in .github/workflows/ci.yml), so a skipped hook
+# cannot get past review. Hooks only check; they never rewrite files. Keep them fast: the
+# site build, type check and infrastructure tests stay in CI and `just check`.
+
+pre-commit:
+  parallel: true
+  commands:
+    # Block commits that contain secrets (tokens, keys, passwords).
+    gitleaks:
+      run: gitleaks git --staged --redact --no-banner
+    prettier:
+      root: web/
+      glob: "*.{js,mjs,ts,astro,json,css,md,yml,yaml}"
+      run: npx prettier --check {staged_files}
+    shellcheck:
+      glob: "*.sh"
+      run: shellcheck -s bash {staged_files}
+    shfmt:
+      glob: "*.sh"
+      run: shfmt -d {staged_files}
+    actionlint:
+      glob: ".github/workflows/*.{yml,yaml}"
+      run: actionlint {staged_files}
+
+# Commit messages follow Conventional Commits: <type>(<optional scope>): <description>
+commit-msg:
+  skip:
+    - merge
+    - rebase
+  commands:
+    conventional-commits:
+      run: scripts/conventional-commit.sh {1}

@@ -1,0 +1,18 @@
+# gitleaks config (https://github.com/gitleaks/gitleaks). Keeps the default rules and skips
+# generated or downloaded folders that are not committed, plus one known false positive.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Generated or downloaded folders that git ignores (SQLite source, dependencies, build output)"
+paths = [
+  '''^build/''',
+  '''(^|/)node_modules/''',
+  '''^web/dist/''',
+  '''^web/\.astro/''',
+  '''^web/public/shell/''',
+]
+
+[[allowlists]]
+description = "Pulumi stack files hold the stack key wrapped by KMS (useless without access to the AWS account), not a secret"
+paths = ['''^infra/pulumi/Pulumi\.[A-Za-z0-9_-]+\.yaml$''']

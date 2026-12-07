@@ -16,6 +16,12 @@ the setup steps; every AWS write needs the user's go-ahead.
 
 ## Commands
 
+`just` lists the recipes (`justfile`): `just install` sets up tools, dependencies and
+hooks, `just check` runs what CI runs. The commands below are what the recipes wrap.
+Hooks (`lefthook.yml`) check staged files and commit messages (Conventional
+Commits); CI repeats them in the `checks` job. Tool versions are pinned in
+`mise.toml`; look them up again before changing them.
+
 - `scripts/build-fiddle.sh`: builds the official SQLite fiddle (32-bit WASM) from
   a release tag into `build/fiddle`. Needs Emscripten, wabt and GNU Make. Run
   `scripts/build-fiddle.sh --help`.
