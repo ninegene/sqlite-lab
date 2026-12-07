@@ -13,6 +13,9 @@
 #   CLOUDFRONT_DISTRIBUTION_ID  the `distributionId` stack output
 #   AWS_REGION                  optional, defaults to us-east-2
 # and the environment secret AWS_ACCOUNT_ID (secrets are masked in logs; variables are not).
+# Also limit the environment's deployment branches to `main`: a manual run uses the workflow
+# file of the branch it is started on, so without the rule any branch with write access could
+# edit this file and publish to the live bucket. Add required reviewers if more people get write access.
 name: deploy
 
 on:

@@ -54,7 +54,7 @@ The deploy role's trust policy must match the repository's OIDC `sub` claim exac
 
 `.github/workflows/deploy.yml` runs after `ci` succeeds on a push to `main`, and by hand for any ref (an earlier commit rolls back). It rebuilds the fiddle and the site, syncs to S3 in passes (hashed files immutable, `.wasm` with an explicit `application/wasm` type, HTML last), invalidates CloudFront and checks the live status codes, the wasm content type and both CSPs. It signs in as `sqlite-lab-deploy` through OIDC.
 
-It needs the GitHub `production` environment, with the variables `SITE_URL`, `SITE_BUCKET` (stack output `siteBucket`), `CLOUDFRONT_DISTRIBUTION_ID` (stack output `distributionId`), optional `AWS_REGION`, and the secret `AWS_ACCOUNT_ID`.
+It needs the GitHub `production` environment, with the variables `SITE_URL`, `SITE_BUCKET` (stack output `siteBucket`), `CLOUDFRONT_DISTRIBUTION_ID` (stack output `distributionId`), optional `AWS_REGION`, and the secret `AWS_ACCOUNT_ID`. Set the environment's deployment branches to `main` only (Settings > Environments > production > Deployment branches and tags), because a manual run uses the workflow file of the branch it starts on; add required reviewers if more people get write access.
 
 ## Local checks
 
