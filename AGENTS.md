@@ -32,6 +32,17 @@ Commits); CI repeats them in the `checks` job. Tool versions are pinned in
 - CI: `.github/workflows/ci.yml` builds fiddle on Linux, uploads it as an
   artifact, then checks and builds the site with it.
 
+## Resizable panels
+
+Two drag handles, both pointer and keyboard (arrow keys, Home or double-click
+resets). On lesson pages `web/src/scripts/split-pane.ts` splits the lab text and
+the shell (two-column layout only; the width is saved in `localStorage`). Inside
+the shell, `web/scripts/fiddle-extras/` (`splitter.js`, `splitter.css`) is copied
+into `/shell/` by `copy-fiddle.mjs`, which also inserts the handle between
+fiddle's input and output panels. Scripts are separate files and sizes are set
+through the CSSOM, because the CSP forbids inline code and `style` attributes. If
+a fiddle upgrade changes its `index.html`, `copy-fiddle.mjs` fails loudly.
+
 ## Lessons
 
 One Markdown file per lab in `web/src/content/lessons/` (schema in

@@ -17,7 +17,7 @@ const { Content } = await render(lesson);
 ---
 
 <Layout title={lesson.data.title} description={lesson.data.summary}>
-  <div class="lesson-layout">
+  <div class="lesson-layout" data-split>
     <article class="prose">
       <p class="eyebrow">
         Lab {lesson.data.order} · {lesson.data.minutes} min · tested on{' '}
@@ -32,6 +32,16 @@ const { Content } = await render(lesson);
         {next && <a href={`/lessons/${next.id}/`}>{next.data.title} →</a>}
       </nav>
     </article>
+    <div
+      class="split-handle"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize the lab text and the shell"
+      aria-valuemin="20"
+      aria-valuemax="80"
+      aria-valuenow="50"
+      tabindex="0"
+    ></div>
     <aside class="shell-pane" aria-label="SQLite shell">
       <iframe
         src="/shell/"
@@ -49,5 +59,6 @@ const { Content } = await render(lesson);
   <p class="copy-status" role="status" aria-live="polite"></p>
   <script>
     import '../../scripts/copy-buttons';
+    import '../../scripts/split-pane';
   </script>
 </Layout>

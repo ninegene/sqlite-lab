@@ -1,0 +1,29 @@
+/* Drag handle between the input and output panels (see splitter.js). */
+#splitter {
+  flex: 0 0 auto;
+  background: #8aa6ad;
+  border-radius: 3px;
+  touch-action: none;
+}
+#splitter:hover,
+#splitter:focus-visible,
+#main-wrapper.resizing #splitter {
+  background: #19664e;
+  outline: none;
+}
+#main-wrapper.side-by-side > #splitter {
+  width: 6px;
+  margin: 0.35em 0.1em 0;
+  cursor: col-resize;
+}
+#main-wrapper:not(.side-by-side) > #splitter {
+  height: 6px;
+  margin: 0.1em 0.25em;
+  cursor: row-resize;
+}
+#main-wrapper.resizing {
+  user-select: none;
+}
+#main-wrapper.resizing textarea {
+  pointer-events: none;
+}
