@@ -30,3 +30,21 @@ updates:
       # @types/node follows the Node.js major, which is bumped by hand.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+  - package-ecosystem: npm
+    directory: /infra/pulumi
+    schedule:
+      interval: monthly
+      time: "05:00"
+      timezone: America/Los_Angeles
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      pulumi:
+        patterns: ["@pulumi/*"]
+    ignore:
+      # TypeScript 7 is held back, as in web/ (checked 2026-12-06).
+      - dependency-name: typescript
+        versions: [">=7"]
+      # @types/node follows the Node.js major, which is bumped by hand.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]

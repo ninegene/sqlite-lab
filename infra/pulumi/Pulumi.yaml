@@ -1,0 +1,9 @@
+name: sqlite-lab
+description: Hosting for sqlite-lab.ninegene.com (S3, CloudFront, ACM, Route 53 records, deploy role)
+runtime:
+  name: nodejs
+  options:
+    packagemanager: npm
+backend:
+  url: s3://ninegene-pulumi-state?region=us-east-2
+secretsprovider: awskms://alias/ninegene-pulumi?region=us-east-2
