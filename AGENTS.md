@@ -10,9 +10,10 @@ Read the workspace `AGENTS.md` first; this file only adds repo specifics.
 ## Current state
 
 The fiddle build, an Astro site (`web/`), four browser labs and a Pulumi program
-(`infra/pulumi`) exist. The Pulumi stack has not been created or applied, and
-the deploy workflow and ninegene.com listing do not exist. `infra/README.md` has
-the setup steps; every AWS write needs the user's go-ahead.
+(`infra/pulumi`) exist. The Pulumi `prod` stack is applied (22 resources, see
+`infra/README.md`) and `.github/workflows/deploy.yml` publishes to
+https://sqlite-lab.ninegene.com. The ninegene.com listing does not exist yet: add
+it only once the site is public. Every AWS write needs the user's go-ahead.
 
 ## Commands
 
