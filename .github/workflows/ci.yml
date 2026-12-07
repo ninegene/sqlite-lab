@@ -78,11 +78,12 @@ jobs:
         with:
           persist-credentials: false
 
-      # Emscripten 7.0.1 is what the script was developed against (checked
-      # 2026-12-05; the newest emsdk tag then was 7.0.3).
+      # Emscripten 7.0.3 was the newest emsdk release on 2026-12-07 (emsdk's
+      # emscripten-releases-tags.json). The monthly version-check workflow reports
+      # when this pin, and the one in deploy.yml, falls behind.
       - uses: mymindstorm/setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984 # v16
         with:
-          version: 7.0.1
+          version: 7.0.3
 
       - name: Install wabt (wasm-strip)
         run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends wabt
