@@ -2,7 +2,7 @@
 
 sqlite-lab.ninegene.com is the static Astro site (`web/dist/`) in a private S3 bucket behind CloudFront. The Pulumi program in `pulumi/` creates everything specific to this site. It follows [ninegene/shell-explain](https://github.com/ninegene/shell-explain) (`infra/`) and [ninegene/ninegene.com](https://github.com/ninegene/ninegene.com) (`infra/`), which own the shared parts.
 
-**Status: written and type-checked, not applied.** No stack exists yet and nothing has been created in AWS.
+**Status: applied on 2026-12-06** (stack `prod`, 22 resources, account `ninegene`). The site serves content only after the first run of the deploy workflow (see "Deploying").
 
 | Piece | Where it comes from |
 | --- | --- |
@@ -50,10 +50,11 @@ pulumi preview
 
 The deploy role's trust policy must match the repository's OIDC `sub` claim exactly, hence the `githubSubjectPrefix` call (it holds numeric repository IDs, not secrets). Read the preview: it must only create resources, and must change nothing in the ninegene.com or shell-explain stacks. Then `pulumi up`. Certificate validation takes a few minutes. Commit the generated `Pulumi.prod.yaml` (it holds the encrypted stack key, no secrets).
 
-## Not built yet
+## Deploying
 
-- The deploy workflow (`aws s3 sync`, invalidation, live check). When it is written, make it upload `.wasm` files with `Content-Type: application/wasm` explicitly instead of relying on guessed types, and check the live headers.
-- The GitHub `production` environment and its variables (`SITE_URL`, `SITE_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`, secret `AWS_ACCOUNT_ID`).
+`.github/workflows/deploy.yml` runs after `ci` succeeds on a push to `main`, and by hand for any ref (an earlier commit rolls back). It rebuilds the fiddle and the site, syncs to S3 in passes (hashed files immutable, `.wasm` with an explicit `application/wasm` type, HTML last), invalidates CloudFront and checks the live status codes, the wasm content type and both CSPs. It signs in as `sqlite-lab-deploy` through OIDC.
+
+It needs the GitHub `production` environment, with the variables `SITE_URL`, `SITE_BUCKET` (stack output `siteBucket`), `CLOUDFRONT_DISTRIBUTION_ID` (stack output `distributionId`), optional `AWS_REGION`, and the secret `AWS_ACCOUNT_ID`.
 
 ## Local checks
 

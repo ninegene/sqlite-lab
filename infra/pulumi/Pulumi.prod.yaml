@@ -1,0 +1,5 @@
+secretsprovider: awskms://alias/ninegene-pulumi?region=us-east-2
+encryptedkey: AQICAHgPzazC6KLjTA3dzUnCHh3RQUFSsB38ta92FtcJItqsygEoEOlsmAaeJc37u9Wm+XUMAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMbZvg6qn/kknkDwNIAgEQgDvm5+c8lFoEM0LBhDPQENFvaeptC4Z1KIwwPvgOuvm1eXF2pq2NdB3/BbwTGmdI7R82+dPXWYUDwx8MxA==
+config:
+  sqlite-lab:region: us-east-2
+  sqlite-lab:githubSubjectPrefix: repo:ninegene@1923005/sqlite-lab@1485288902

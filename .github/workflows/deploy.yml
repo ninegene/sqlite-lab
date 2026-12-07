@@ -1,0 +1,160 @@
+# Publishes the site to sqlite-lab.ninegene.com (S3 + CloudFront, see infra/README.md).
+#
+# Runs after "ci" succeeds on a push to main, and by hand (Run workflow) with any ref,
+# which is how you roll back: deploy an earlier commit. AWS access comes from GitHub's
+# OIDC token for the `production` environment only (no stored keys).
+#
+# The fiddle shell is built again here (about 1.5 minutes) so a manual deploy of any
+# ref does not depend on an expired CI artifact.
+#
+# One-time setup, in Settings > Environments > production, these variables (none is secret):
+#   SITE_URL                    https://sqlite-lab.ninegene.com
+#   SITE_BUCKET                 the `siteBucket` stack output
+#   CLOUDFRONT_DISTRIBUTION_ID  the `distributionId` stack output
+#   AWS_REGION                  optional, defaults to us-east-2
+# and the environment secret AWS_ACCOUNT_ID (secrets are masked in logs; variables are not).
+name: deploy
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or full commit SHA to deploy (an earlier commit rolls back)
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+# Deploys run one at a time and are never cancelled half way.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # workflow_run also fires for pull requests (a fork's branch can be called main), so
+    # require a successful run for a push to this repository's main.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      SITE_URL: ${{ vars.SITE_URL }}
+      SITE_BUCKET: ${{ vars.SITE_BUCKET }}
+      DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+      AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+    steps:
+      # actions/checkout treats only a full 40-character value as a commit SHA.
+      - name: Check the ref
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          if printf '%s' "$REF" | grep -qE '^[0-9a-fA-F]{7,39}$'; then
+            echo "::error::The ref looks like an abbreviated commit SHA. Use the full SHA (git rev-parse <short sha>), a branch or a tag."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.ref }}
+          persist-credentials: false
+
+      - name: Check the environment variables
+        run: |
+          for name in SITE_URL SITE_BUCKET DISTRIBUTION_ID AWS_ACCOUNT_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The variable or secret for $name is not set (see the top of this workflow)"
+              exit 1
+            fi
+          done
+
+      # Same Emscripten version and steps as the fiddle job in ci.yml.
+      - uses: mymindstorm/setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984 # v16
+        with:
+          version: 7.0.1
+
+      - name: Install wabt (wasm-strip)
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends wabt
+
+      - name: Build fiddle
+        run: |
+          export WASM_OPT="${EMSDK}/upstream/bin/wasm-opt"
+          scripts/build-fiddle.sh --out build/fiddle
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      # The build copies the fiddle into the site first (web's prebuild step).
+      - run: npm ci --prefix web
+      - run: npm run build --prefix web
+      - run: npm run check:csp --prefix web
+
+      - name: Sign in to AWS with the deploy role
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/sqlite-lab-deploy
+          aws-region: ${{ vars.AWS_REGION || 'us-east-2' }}
+
+      # `aws s3 sync` sets no Cache-Control, so upload in passes. Hashed files are never
+      # deleted, so a page opened before a deploy keeps its scripts and CSS. Everything
+      # else is deleted when the build no longer has it. Versioning keeps old objects
+      # recoverable.
+      - name: Upload hashed files (immutable for a year)
+        run: aws s3 sync web/dist/_astro "s3://$SITE_BUCKET/_astro" --cache-control "public, max-age=31536000, immutable" --size-only --only-show-errors
+
+      - name: Upload other files (one hour)
+        run: aws s3 sync web/dist "s3://$SITE_BUCKET" --exclude "*.html" --exclude "*.wasm" --exclude "_astro/*" --delete --cache-control "public, max-age=3600" --only-show-errors
+
+      # Browsers refuse to compile a WebAssembly file that is not application/wasm, so set
+      # the type instead of relying on the one `aws s3 sync` guesses.
+      - name: Upload WebAssembly (explicit content type)
+        run: aws s3 sync web/dist "s3://$SITE_BUCKET" --exclude "*" --include "*.wasm" --delete --content-type application/wasm --cache-control "public, max-age=3600" --only-show-errors
+
+      # HTML last, so a page never points at a file that is not uploaded yet.
+      - name: Upload HTML (always revalidate)
+        run: aws s3 sync web/dist "s3://$SITE_BUCKET" --exclude "*" --include "*.html" --delete --cache-control "public, max-age=0, must-revalidate" --only-show-errors
+
+      - name: Invalidate the CloudFront cache
+        run: |
+          id="$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*" --query Invalidation.Id --output text)"
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$id"
+
+      - name: Check the live site
+        run: |
+          base="${SITE_URL%/}"
+          for path in / /lessons/01-tables-types-constraints/ /shell/ /shell/fiddle-module.wasm /nope-does-not-exist/; do
+            code="$(curl -s -o /dev/null -w '%{http_code}' "$base$path")"
+            echo "$path $code"
+            want=200
+            [ "$path" = /nope-does-not-exist/ ] && want=404
+            [ "$code" = "$want" ] || { echo "::error::$path returned $code, expected $want"; exit 1; }
+          done
+          type="$(curl -sI "$base/shell/fiddle-module.wasm" | tr -d '\r' | awk -F': ' 'tolower($1)=="content-type"{print tolower($2)}')"
+          echo "wasm content-type: $type"
+          [ "$type" = application/wasm ] || { echo "::error::wasm served as '$type'"; exit 1; }
+          # The shell may be framed by this site only; lesson pages by nobody.
+          csp="$(curl -sI "$base/shell/" | tr -d '\r' | awk -F': ' 'tolower($1)=="content-security-policy"{print $2}')"
+          echo "shell csp: $csp"
+          case "$csp" in *"'wasm-unsafe-eval'"*"frame-ancestors 'self'"*) ;; *) echo "::error::unexpected shell CSP"; exit 1 ;; esac
+          csp="$(curl -sI "$base/" | tr -d '\r' | awk -F': ' 'tolower($1)=="content-security-policy"{print $2}')"
+          echo "page csp: $csp"
+          case "$csp" in *"frame-ancestors 'none'"*) ;; *) echo "::error::unexpected page CSP"; exit 1 ;; esac
+          case "$csp" in *wasm-unsafe-eval*|*unsafe-inline*) echo "::error::page CSP is too loose"; exit 1 ;; esac
+
+      - name: Summary
+        run: echo "Deployed $(git rev-parse HEAD) to $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
