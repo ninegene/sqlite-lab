@@ -1,0 +1,4 @@
+dist/
+.astro/
+public/shell/
+src/content/lessons/

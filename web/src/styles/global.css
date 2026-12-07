@@ -1,0 +1,207 @@
+:root {
+  font-family:
+    ui-sans-serif,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  color: #1b3031;
+  background: #f7f6f1;
+  font-synthesis: none;
+  --ink: #152a2d;
+  --muted: #55686a;
+  --green: #19664e;
+  --line: #d9ddd5;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  line-height: 1.6;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+a:hover {
+  color: var(--green);
+}
+a:focus-visible,
+button:focus-visible,
+pre:focus-visible {
+  outline: 3px solid #c3782d;
+  outline-offset: 3px;
+}
+code,
+pre,
+.eyebrow {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  background: #fff;
+  padding: 0.5rem 1rem;
+  z-index: 10;
+}
+.site-header,
+.site-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem clamp(1rem, 4vw, 2.5rem);
+  background: var(--ink);
+  color: #e9efe9;
+}
+.site-header a,
+.site-footer a {
+  color: #e9efe9;
+}
+.brand {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-weight: 700;
+  text-decoration: none;
+}
+.brand span {
+  color: #7fd1b0;
+}
+.site-header nav {
+  display: flex;
+  gap: 1.5rem;
+}
+.site-footer {
+  font-size: 0.9rem;
+  margin-top: 3rem;
+}
+main {
+  padding: 2rem clamp(1rem, 4vw, 2.5rem);
+  max-width: 1500px;
+  margin: 0 auto;
+}
+.eyebrow {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0 0 0.5rem;
+}
+h1 {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 1rem;
+}
+.hero {
+  max-width: 48rem;
+  margin-bottom: 2.5rem;
+}
+.lead {
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+.lab-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  max-width: 48rem;
+}
+.lab-list a {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  text-decoration: none;
+}
+.lab-list a:hover {
+  border-color: var(--green);
+}
+.lab-list small {
+  color: var(--muted);
+}
+.lesson-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (min-width: 1100px) {
+  .lesson-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .shell-pane {
+    position: sticky;
+    top: 1rem;
+  }
+}
+.prose {
+  max-width: 46rem;
+}
+.prose h2 {
+  margin-top: 2.25rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.25rem;
+}
+.prose pre {
+  position: relative;
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem 4.5rem 1rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.prose :not(pre) > code {
+  background: #ecebe3;
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+.prose blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 4px solid var(--green);
+  background: #eef3ee;
+}
+.copy-button {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #f7f6f1;
+  color: var(--ink);
+  cursor: pointer;
+}
+.shell-pane iframe {
+  width: 100%;
+  height: 70vh;
+  min-height: 480px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+.shell-pane p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 3rem;
+}
+.copy-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

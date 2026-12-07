@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+const lessons = (await getCollection('lessons')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<Layout title="Hands-on SQLite labs">
+  <section class="hero">
+    <p class="eyebrow">Hands-on database labs</p>
+    <h1>Learn databases by typing the commands.</h1>
+    <p class="lead">
+      Each lab is a short, guided session in the real <code>sqlite3</code>{' '}
+      shell. Run it in your browser next to the lesson, or in a terminal on your
+      own machine. No account, nothing to install for the browser version.
+    </p>
+  </section>
+  <section aria-labelledby="labs">
+    <h2 id="labs">Labs</h2>
+    <ol class="lab-list">
+      {lessons.map((lesson) => (
+        <li>
+          <a href={`/lessons/${lesson.id}/`}>
+            <strong>{lesson.data.title}</strong>
+            <span>{lesson.data.summary}</span>
+            <small>
+              {lesson.data.minutes} min · {lesson.data.concepts.join(' · ')}
+            </small>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Layout>
