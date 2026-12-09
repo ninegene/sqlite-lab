@@ -5,7 +5,7 @@ order: 4
 minutes: 35
 concepts: ['foreign key', 'ON DELETE', 'foreign_key_check', 'transaction', 'rollback']
 testedOn: SQLite 3.54.1
-updated: '2026-12-05'
+updated: '2026-12-08'
 ---
 
 A book row stores an `author_id`. Nothing stops that number pointing at an author who does not exist, unless you declare a **foreign key**. A **transaction** groups changes so they all happen or none do. Together they keep your data consistent.
@@ -86,7 +86,7 @@ Both fail with `FOREIGN KEY constraint failed`. The database now protects the re
 
 ## 4. Choose what a delete should do
 
-Start over so the rules are declared differently. Reload this page for a fresh shell, paste the setup block again, then:
+Start over so the rules are declared differently. Reload this page for a fresh shell (in a local `sqlite3`, run `.open :memory:`), paste the setup block again, then:
 
 ```
 pragma foreign_keys = on;
@@ -107,7 +107,7 @@ delete from author where id = 1;
 select * from book;
 ```
 
-Only Neuromancer is left. Cascading is convenient and dangerous: one delete removed two other rows. The alternative, `on delete restrict`, refuses instead:
+Only Neuromancer is left. Cascading is convenient and dangerous: one delete removed two other rows. The alternative, `on delete restrict`, refuses instead. (With no `on delete` clause you get the default, `no action`, which also refuses, as in step 3.)
 
 ```
 create table loan (id integer primary key, book_id integer references book (id) on delete restrict);

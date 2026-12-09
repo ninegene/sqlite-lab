@@ -5,7 +5,7 @@ order: 3
 minutes: 30
 concepts: ['index', 'EXPLAIN QUERY PLAN', 'scan vs search', 'composite index']
 testedOn: SQLite 3.54.1
-updated: '2026-12-05'
+updated: '2026-12-08'
 ---
 
 Without help, the database finds a row by reading the whole table. An **index** is a separate, sorted structure that lets it jump straight to the matching rows, like the index of a book. `explain query plan` shows which method the database chose, without running the query.
@@ -125,7 +125,15 @@ select name, sql from sqlite_schema where type = 'index';
 drop index reading_reader;
 ```
 
-`reading_reader_book` can answer searches on `reader` too, since `reader` is its leftmost column, so the single-column index was redundant.
+`reading_reader_book` can answer searches on `reader` too, since `reader` is its leftmost column, so the single-column index was redundant. Check that the plan did not get worse:
+
+```
+explain query plan select * from reading where reader = 'reader7';
+```
+
+It is still a `SEARCH`, now `USING INDEX reading_reader_book (reader=?)`.
+
+An index also pays off only when it narrows the search a lot. Here `reader` has 200 distinct values, so a search reads about 25 rows out of 5000. A column with only two values (say `true` and `false`) would still leave half the table to read, so the index saves little and the planner may ignore it.
 
 ## Check yourself
 
