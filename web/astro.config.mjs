@@ -5,8 +5,9 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
-  // Shiki writes inline style attributes, which the site's CSP forbids.
-  markdown: { syntaxHighlight: false },
+  // Prism marks tokens with CSS classes. Shiki would write inline style attributes,
+  // which the site's CSP forbids.
+  markdown: { syntaxHighlight: 'prism' },
   vite: {
     // Never inline scripts into pages: the site's Content-Security-Policy will
     // allow only script-src 'self' plus 'wasm-unsafe-eval' for the shell.

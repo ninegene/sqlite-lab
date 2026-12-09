@@ -67,9 +67,10 @@ block runs on after an error only with `.bail off`.
 
 Before publishing a lab, run its blocks in the real fiddle (open `/shell/`, paste
 into the input box, click Run) and in a native `sqlite3` of the same version, and
-check that the text matches the output the lab describes. Code highlighting is
-off on purpose: Shiki writes inline `style` attributes, which the planned CSP
-forbids.
+check that the text matches the output the lab describes. Every lab code block is
+tagged `sql`. Highlighting is Prism (`astro.config.mjs`, colours in `global.css`),
+not Shiki, on purpose: Prism marks tokens with classes, while Shiki writes inline
+`style` attributes, which the CSP forbids.
 
 ## Conventions
 

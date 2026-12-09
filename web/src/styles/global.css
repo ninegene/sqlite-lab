@@ -217,6 +217,29 @@ h1 {
   border-left: 4px solid var(--green);
   background: #eef3ee;
 }
+/* Code colours. Prism marks tokens with classes (no inline styles, see astro.config.mjs).
+   Each colour has at least 4.5:1 contrast on the white code background. */
+.token.keyword,
+.token.boolean {
+  color: #7b3fa0;
+}
+.token.string {
+  color: #19664e;
+}
+.token.number {
+  color: #a0481a;
+}
+.token.function {
+  color: #1f5f99;
+}
+.token.comment {
+  color: var(--muted);
+  font-style: italic;
+}
+.token.operator,
+.token.punctuation {
+  color: var(--ink);
+}
 .copy-button {
   position: absolute;
   top: 0.5rem;

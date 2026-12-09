@@ -14,7 +14,7 @@ Without help, the database finds a row by reading the whole table. An **index** 
 
 Use a fresh shell, then paste:
 
-```
+```sql
 .bail off
 .mode box
 .headers on
@@ -26,7 +26,7 @@ select sqlite_version();
 
 This inserts 5000 rows. The `with recursive` part just generates the numbers 1 to 5000.
 
-```
+```sql
 create table reading (
   id integer primary key,
   reader text not null,
@@ -41,7 +41,7 @@ select count(*) from reading;
 
 ## 2. Read a plan
 
-```
+```sql
 explain query plan select * from reading where reader = 'reader7';
 ```
 
@@ -49,11 +49,11 @@ You should see `SCAN reading`. **SCAN means every row is read.** With 5000 rows 
 
 ## 3. Add an index and compare
 
-```
+```sql
 create index reading_reader on reading (reader);
 ```
 
-```
+```sql
 explain query plan select * from reading where reader = 'reader7';
 ```
 
@@ -61,7 +61,7 @@ Now it says `SEARCH reading USING INDEX reading_reader (reader=?)`. **SEARCH mea
 
 An index only helps the column it covers:
 
-```
+```sql
 explain query plan select * from reading where book = 'book7';
 ```
 
@@ -69,7 +69,7 @@ That is a SCAN again, because there is no index on `book`.
 
 ## 4. The primary key is already an index
 
-```
+```sql
 explain query plan select * from reading where id = 100;
 ```
 
@@ -79,7 +79,7 @@ It says `SEARCH ... USING INTEGER PRIMARY KEY`. No `create index` was needed.
 
 If the index holds every column the query needs, the table is never touched:
 
-```
+```sql
 explain query plan select reader, count(*) from reading where reader = 'reader7' group by reader;
 ```
 
@@ -87,15 +87,15 @@ The plan says `USING COVERING INDEX`. The query only needed `reader`, and the in
 
 ## 6. Order matters in a multi-column index
 
-```
+```sql
 create index reading_reader_book on reading (reader, book);
 ```
 
-```
+```sql
 explain query plan select * from reading where reader = 'reader7' and book = 'book7';
 ```
 
-```
+```sql
 explain query plan select * from reading where book = 'book7';
 ```
 
@@ -103,11 +103,11 @@ The first query uses both columns. The second is a SCAN: an index on `(reader, b
 
 ## 7. What stops an index being used
 
-```
+```sql
 explain query plan select * from reading where reader like '%7';
 ```
 
-```
+```sql
 explain query plan select * from reading where upper(reader) = 'READER7';
 ```
 
@@ -117,17 +117,17 @@ Both are SCANs. A pattern that starts with `%` cannot use sorted order, and wrap
 
 Every index is extra data to store, and every insert, update and delete must keep it up to date. Look at what you have, then remove one:
 
-```
+```sql
 select name, sql from sqlite_schema where type = 'index';
 ```
 
-```
+```sql
 drop index reading_reader;
 ```
 
 `reading_reader_book` can answer searches on `reader` too, since `reader` is its leftmost column, so the single-column index was redundant. Check that the plan did not get worse:
 
-```
+```sql
 explain query plan select * from reading where reader = 'reader7';
 ```
 
