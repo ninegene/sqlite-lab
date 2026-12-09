@@ -5,7 +5,7 @@ order: 2
 minutes: 35
 concepts: ['SELECT', 'WHERE', 'GROUP BY', 'JOIN', 'NULL']
 testedOn: SQLite 3.54.1
-updated: '2026-12-05'
+updated: '2026-12-08'
 ---
 
 The point of a database is answering questions. `select` reads data without changing it, and you can combine its parts in almost any order. In this lab you build a small library and ask it questions.
@@ -67,6 +67,12 @@ select title from book where title like 'Dune%';
 
 ```
 select distinct genre from book;
+```
+
+`limit` keeps only the first rows, which is most useful after `order by`:
+
+```
+select title, pages from book order by pages desc limit 3;
 ```
 
 ## 3. Summarise with aggregates
@@ -140,7 +146,7 @@ select 1 = null, null = null, null is null, 1 + null;
 
 ## Check yourself
 
-1. Write a query for the books with the most pages, top three only (`limit 3`).
+1. Change the `limit` query so it shows the three **shortest** books. Two books tie on page count: how would you make their order predictable?
 2. Why does `where genre = null` return nothing?
-3. How would you list the books that are not sci-fi **including** the ones with no genre?
+3. How would you list the books that are not sci-fi **including** the ones with no genre? (Hint: `genre is null or genre != 'sci-fi'`, or the operator `is not`.)
 4. What is the difference between `where` and `having`?
