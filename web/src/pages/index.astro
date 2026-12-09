@@ -38,9 +38,26 @@ const lessons = (await getCollection('lessons')).sort(
       >
         <div data-bar></div>
       </div>
-      <p class="progress-finished" data-finished hidden>
-        All labs completed. Well done!
-      </p>
+      <div class="trophy" data-finished hidden>
+        <span class="trophy-icon" aria-hidden="true">
+          🏆
+        </span>
+        <div>
+          <h3>Congratulations, you finished every lab!</h3>
+          <p>
+            You created tables, asked questions, read query plans and kept data
+            consistent. That is real database skill, and you earned it by typing
+            every command yourself. Be proud of the work.
+          </p>
+          <p>
+            Want another round? Start over to clear your progress and take the
+            labs again, or keep practising in the shell.
+          </p>
+          <button type="button" class="trophy-restart" data-restart>
+            Start over
+          </button>
+        </div>
+      </div>
       <div class="progress-actions">
         <a class="progress-continue" data-continue hidden></a>
         <button type="button" class="progress-reset" data-reset hidden>

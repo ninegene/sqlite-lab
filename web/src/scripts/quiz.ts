@@ -1,7 +1,7 @@
 // The lab quiz (progressive enhancement: the form is plain radio buttons).
 // Honest feedback is the goal, so a wrong answer is not marked and its options are
 // reshuffled: a retry means reading again, not eliminating choices.
-import { markCompleted } from './progress';
+import { markCompleted, readCompleted } from './progress';
 
 const ICONS = { correct: '✓', pass: '✓', incorrect: '✕', retry: '!' } as const;
 type State = keyof typeof ICONS;
@@ -120,14 +120,19 @@ if (form) {
     const score = `${correct} of ${questions.length} correct.`;
     if (correct === questions.length) {
       const saved = markCompleted(form.dataset.lab ?? '');
+      const everyLab = (form.dataset.labIds ?? '').split(',');
+      const finishedAll =
+        saved && everyLab.every((id) => readCompleted().has(id));
       showResult(
         feedback,
         'pass',
-        'Lab complete.',
+        finishedAll ? '🏆 You finished every lab!' : 'Lab complete.',
         `${score} ${
-          saved
-            ? 'Saved in this browser.'
-            : 'Your browser would not save your progress.'
+          !saved
+            ? 'Your browser would not save your progress.'
+            : finishedAll
+              ? 'Congratulations: see your progress on the home page.'
+              : 'Saved in this browser.'
         }`,
       );
     } else {

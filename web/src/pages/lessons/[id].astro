@@ -8,11 +8,16 @@ export async function getStaticPaths() {
   );
   return lessons.map((lesson, index) => ({
     params: { id: lesson.id },
-    props: { lesson, previous: lessons[index - 1], next: lessons[index + 1] },
+    props: {
+      lesson,
+      previous: lessons[index - 1],
+      next: lessons[index + 1],
+      labIds: lessons.map((item) => item.id),
+    },
   }));
 }
 
-const { lesson, previous, next } = Astro.props;
+const { lesson, previous, next, labIds } = Astro.props;
 const { Content } = await render(lesson);
 // Backticks in quiz text mark code. Splitting on them keeps the text safe to render.
 const parts = (text: string) =>
@@ -41,7 +46,12 @@ const quiz = lesson.data.quiz.map((item) => ({
           {quiz.length} questions. Retry as often as you like; a wrong answer
           shuffles the options so you have to read them again.
         </p>
-        <form data-quiz data-lab={lesson.id} novalidate>
+        <form
+          data-quiz
+          data-lab={lesson.id}
+          data-lab-ids={labIds.join(',')}
+          novalidate
+        >
           {quiz.map((item, index) => (
             <fieldset data-question data-explanation={item.explanation}>
               <legend>

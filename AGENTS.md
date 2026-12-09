@@ -96,7 +96,8 @@ Progress is local only: `web/src/scripts/progress.ts` keeps the ids of labs whos
 was passed in `localStorage` (`sqlite-lab.progress.v1`). The quiz saves on a pass, and
 the home page ("Your progress", `home-progress.ts`) shows the count, a continue link
 and a completed mark per lab. Storage may be blocked, so saving reports failure. There
-is deliberately no export or import.
+is deliberately no export or import. When every lab is completed the home page shows a trophy and a
+"Start over" button, and the last quiz pass says so.
 
 ## Conventions
 

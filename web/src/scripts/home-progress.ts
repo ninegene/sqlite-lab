@@ -32,16 +32,33 @@ function render() {
     link.textContent = `Continue with ${next.querySelector('strong')!.textContent} →`;
   }
   finished.hidden = !!next;
-  reset.hidden = completed.length === 0;
+  reset.hidden = completed.length === 0 || !next;
 }
 
-section?.querySelector('[data-reset]')?.addEventListener('click', () => {
-  if (!confirm('Remove your saved progress from this browser?')) return;
+function removeProgress(question: string, done: string) {
+  if (!section || !confirm(question)) return;
   const message = section.querySelector<HTMLElement>('[data-message]')!;
   message.textContent = clearProgress()
-    ? 'Your progress was removed.'
+    ? done
     : 'Your browser would not let this site change its saved data.';
   render();
-});
+}
+
+section
+  ?.querySelector('[data-reset]')
+  ?.addEventListener('click', () =>
+    removeProgress(
+      'Remove your saved progress from this browser?',
+      'Your progress was removed.',
+    ),
+  );
+section
+  ?.querySelector('[data-restart]')
+  ?.addEventListener('click', () =>
+    removeProgress(
+      'Start over? This clears your completed labs in this browser.',
+      'Fresh start. Good luck with the first lab!',
+    ),
+  );
 
 render();
