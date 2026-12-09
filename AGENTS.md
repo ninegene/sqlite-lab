@@ -52,6 +52,9 @@ into `/shell/` by `copy-fiddle.mjs`, which also inserts the handle between
 fiddle's input and output panels. Scripts are separate files and sizes are set
 through the CSSOM, because the CSP forbids inline code and `style` attributes. If
 a fiddle upgrade changes its `index.html`, `copy-fiddle.mjs` fails loudly.
+`copy-fiddle.mjs` also flips fiddle's `sideBySide` default to off (stacked panels),
+failing loudly if `fiddle.js` no longer has that line; a learner's own choice is kept in
+`localStorage`.
 
 ## Lessons
 
@@ -64,9 +67,37 @@ block runs on after an error only with `.bail off`.
 
 Before publishing a lab, run its blocks in the real fiddle (open `/shell/`, paste
 into the input box, click Run) and in a native `sqlite3` of the same version, and
-check that the text matches the output the lab describes. Code highlighting is
-off on purpose: Shiki writes inline `style` attributes, which the planned CSP
-forbids.
+check that the text matches the output the lab describes. Every lab code block is
+tagged `sql`. Highlighting is Prism (`astro.config.mjs`, colours in `global.css`),
+not Shiki, on purpose: Prism marks tokens with classes, while Shiki writes inline
+`style` attributes, which the CSP forbids.
+
+## Quizzes
+
+Each lab ends with a quiz (`quiz` in the lesson's frontmatter, rendered by
+`web/src/pages/lessons/[id].astro`, behaviour in `web/src/scripts/quiz.ts`, styles in
+`global.css`). The design follows the `computer-literacy` quizzes: honest feedback,
+not passing.
+
+- Three questions, each with one right answer and exactly three wrong ones (the schema
+  enforces three). Wrong answers are misconceptions a real learner might hold, close
+  to the right answer in length and tone; do not let the correct answer be the longest
+  in most questions. Backticks mark code.
+- Every question has an explanation of why the right answer is right.
+- Options are shuffled on load. A wrong answer is cleared and its options reshuffled,
+  and is never marked, so a retry means reading again. Results are a box with an icon
+  and a label (colour is never the only cue), announced with `aria-live`.
+- Check every claim in a question or explanation in a native `sqlite3`, like the lab
+  blocks, and look at the quiz in a browser after a change.
+
+## Progress
+
+Progress is local only: `web/src/scripts/progress.ts` keeps the ids of labs whose quiz
+was passed in `localStorage` (`sqlite-lab.progress.v1`). The quiz saves on a pass, and
+the home page ("Your progress", `home-progress.ts`) shows the count, a continue link
+and a completed mark per lab. Storage may be blocked, so saving reports failure. There
+is deliberately no export or import. When every lab is completed the home page shows a trophy and a
+"Start over" button, and the last quiz pass says so.
 
 ## Conventions
 

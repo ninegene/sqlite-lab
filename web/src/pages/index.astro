@@ -16,13 +16,72 @@ const lessons = (await getCollection('lessons')).sort(
       own machine. No account, nothing to install for the browser version.
     </p>
   </section>
+  <section class="progress" aria-labelledby="progress-title" data-progress>
+    <div>
+      <h2 id="progress-title">Your progress</h2>
+      <p>Saved in this browser only. Pass a lab's quiz to complete it.</p>
+    </div>
+    <div class="progress-card">
+      <p>
+        <strong>
+          <span data-count>0</span> of {lessons.length}
+        </strong>{' '}
+        labs completed
+      </p>
+      <div
+        class="progress-track"
+        role="progressbar"
+        aria-label="Labs completed"
+        aria-valuemin="0"
+        aria-valuemax={lessons.length}
+        aria-valuenow="0"
+      >
+        <div data-bar></div>
+      </div>
+      <div class="trophy" data-finished hidden>
+        <span class="trophy-icon" aria-hidden="true">
+          🏆
+        </span>
+        <div>
+          <h3>Congratulations, you finished every lab!</h3>
+          <p>
+            You created tables, asked questions, read query plans and kept data
+            consistent. That is real database skill, and you earned it by typing
+            every command yourself. Be proud of the work.
+          </p>
+          <p>
+            Want another round? Start over to clear your progress and take the
+            labs again, or keep practising in the shell.
+          </p>
+          <button type="button" class="trophy-restart" data-restart>
+            Start over
+          </button>
+        </div>
+      </div>
+      <div class="progress-actions">
+        <a class="progress-continue" data-continue hidden></a>
+        <button type="button" class="progress-reset" data-reset hidden>
+          Remove my progress
+        </button>
+      </div>
+      <p
+        class="progress-message"
+        role="status"
+        aria-live="polite"
+        data-message
+      ></p>
+    </div>
+  </section>
   <section aria-labelledby="labs">
     <h2 id="labs">Labs</h2>
     <ol class="lab-list">
       {lessons.map((lesson) => (
-        <li>
+        <li data-lab={lesson.id}>
           <a href={`/lessons/${lesson.id}/`}>
             <strong>{lesson.data.title}</strong>
+            <span class="lab-status" data-status hidden>
+              ✓ Completed
+            </span>
             <span>{lesson.data.summary}</span>
             <small>
               {lesson.data.minutes} min · {lesson.data.concepts.join(' · ')}
@@ -32,4 +91,7 @@ const lessons = (await getCollection('lessons')).sort(
       ))}
     </ol>
   </section>
+  <script>
+    import '../scripts/home-progress';
+  </script>
 </Layout>
