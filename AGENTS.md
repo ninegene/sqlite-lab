@@ -52,6 +52,9 @@ into `/shell/` by `copy-fiddle.mjs`, which also inserts the handle between
 fiddle's input and output panels. Scripts are separate files and sizes are set
 through the CSSOM, because the CSP forbids inline code and `style` attributes. If
 a fiddle upgrade changes its `index.html`, `copy-fiddle.mjs` fails loudly.
+`copy-fiddle.mjs` also flips fiddle's `sideBySide` default to off (stacked panels),
+failing loudly if `fiddle.js` no longer has that line; a learner's own choice is kept in
+`localStorage`.
 
 ## Lessons
 

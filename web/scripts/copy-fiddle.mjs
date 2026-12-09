@@ -66,4 +66,17 @@ writeFileSync(
     .replace(outputZone, handle + outputZone)
     .replace('</body>', '<script src="splitter.js" defer></script>\n</body>'),
 );
+
+// Fiddle shows its input and output panels side by side by default. Stacked reads
+// better beside a lesson, so the default is off. A learner who ticks the
+// "Side-by-side" box keeps that choice (fiddle stores it in localStorage).
+const script = `${target}fiddle.js`;
+chmodSync(script, 0o644);
+const js = readFileSync(script, 'utf8');
+const sideBySideDefault = 'sideBySide: true,';
+if (js.split(sideBySideDefault).length !== 2) {
+  console.error("Fiddle's fiddle.js no longer has the sideBySide default.");
+  process.exit(1);
+}
+writeFileSync(script, js.replace(sideBySideDefault, 'sideBySide: false,'));
 console.log(`Copied fiddle to ${target}`);
