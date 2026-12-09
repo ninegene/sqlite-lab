@@ -27,9 +27,15 @@ const { Content } = await render(lesson);
       <Content />
       <nav class="pager" aria-label="Lab navigation">
         {previous && (
-          <a href={`/lessons/${previous.id}/`}>← {previous.data.title}</a>
+          <a href={`/lessons/${previous.id}/`}>
+            ← Lab {previous.data.order}: {previous.data.title}
+          </a>
         )}
-        {next && <a href={`/lessons/${next.id}/`}>{next.data.title} →</a>}
+        {next && (
+          <a href={`/lessons/${next.id}/`}>
+            Lab {next.data.order}: {next.data.title} →
+          </a>
+        )}
       </nav>
     </article>
     <div
