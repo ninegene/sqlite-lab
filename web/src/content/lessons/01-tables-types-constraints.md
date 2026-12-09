@@ -5,6 +5,28 @@ order: 1
 minutes: 25
 concepts: ['tables', 'primary key', 'NOT NULL', 'CHECK', 'type affinity']
 testedOn: SQLite 3.54.1
+quiz:
+  - question: "You insert the text `'hello'` into a column declared `year integer` in an ordinary (non-strict) SQLite table. What happens?"
+    answer: "It is stored as text, because the declared type is only a preference"
+    wrong:
+      - "The insert fails, because text cannot go into an integer column"
+      - "It is stored as 0, because text that is not a number converts to zero"
+      - "It is stored as NULL, because the value does not fit the column"
+    explanation: "In SQLite a column's type is an affinity: a preference, not a rule. Text that cannot convert to a number is kept as text. A `strict` table is the way to enforce the declared type."
+  - question: "You insert a book without giving a value for `year`, which has no `not null`. What does `select year` show for it?"
+    answer: "NULL, which means no value, not zero and not an empty string"
+    wrong:
+      - "0, because zero is the default for an integer column"
+      - "An empty string, because the column was left blank"
+      - "Nothing: the insert fails because every column needs a value"
+    explanation: "A column with no value holds NULL. It is distinct from zero and from an empty string, and only `not null` or a primary key forces a value to be given."
+  - question: "One statement, `insert ... values (...), (...), (...)`, has a second row that breaks a `check` rule. What state is the table in afterwards?"
+    answer: "Unchanged: the whole failed statement made no changes at all"
+    wrong:
+      - "Only the first row is stored, because it came before the bad one"
+      - "The bad row is stored with the offending column set to NULL"
+      - "Every row is stored, and the bad one is flagged as invalid"
+    explanation: "A single SQL statement is all or nothing. When a constraint fails, SQLite undoes everything that statement did, which is why `select count(*)` still showed 3 in the lab."
 updated: '2026-12-05'
 ---
 

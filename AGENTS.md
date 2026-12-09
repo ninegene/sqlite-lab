@@ -72,6 +72,24 @@ tagged `sql`. Highlighting is Prism (`astro.config.mjs`, colours in `global.css`
 not Shiki, on purpose: Prism marks tokens with classes, while Shiki writes inline
 `style` attributes, which the CSP forbids.
 
+## Quizzes
+
+Each lab ends with a quiz (`quiz` in the lesson's frontmatter, rendered by
+`web/src/pages/lessons/[id].astro`, behaviour in `web/src/scripts/quiz.ts`, styles in
+`global.css`). The design follows the `computer-literacy` quizzes: honest feedback,
+not passing.
+
+- Three questions, each with one right answer and exactly three wrong ones (the schema
+  enforces three). Wrong answers are misconceptions a real learner might hold, close
+  to the right answer in length and tone; do not let the correct answer be the longest
+  in most questions. Backticks mark code.
+- Every question has an explanation of why the right answer is right.
+- Options are shuffled on load. A wrong answer is cleared and its options reshuffled,
+  and is never marked, so a retry means reading again. Results are a box with an icon
+  and a label (colour is never the only cue), announced with `aria-live`.
+- Check every claim in a question or explanation in a native `sqlite3`, like the lab
+  blocks, and look at the quiz in a browser after a change.
+
 ## Conventions
 
 - Lessons use the portable SQLite subset: single-quoted strings, no `LIMIT` on

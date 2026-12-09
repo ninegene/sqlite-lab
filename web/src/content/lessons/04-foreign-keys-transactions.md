@@ -5,6 +5,28 @@ order: 4
 minutes: 35
 concepts: ['foreign key', 'ON DELETE', 'foreign_key_check', 'transaction', 'rollback']
 testedOn: SQLite 3.54.1
+quiz:
+  - question: "On a new connection you declare a foreign key and insert a book whose `author_id` has no matching author. What happens?"
+    answer: "The insert succeeds, because SQLite enforces foreign keys only after `pragma foreign_keys = on`"
+    wrong:
+      - "The insert fails with `FOREIGN KEY constraint failed`, because the rule was declared"
+      - "The insert succeeds, and SQLite quietly creates an empty author row to match"
+      - "The insert succeeds, but queries hide the book until its author exists"
+    explanation: "Foreign key enforcement is off by default and is set once per connection. Until you turn it on, the declared rule is not enforced, and `pragma foreign_key_check` finds the orphans."
+  - question: "With `on delete cascade`, you delete an author who has three books. What happens to the books?"
+    answer: "They are deleted too, because the delete cascades to the child rows"
+    wrong:
+      - "The delete is refused until the books have been removed first"
+      - "They stay, and their `author_id` is set to NULL automatically"
+      - "They stay, and keep pointing at the author who no longer exists"
+    explanation: "`cascade` passes the delete down to the child rows. `restrict` refuses the delete instead, and `set null` would clear the `author_id`, but only if you declared it."
+  - question: "You run `begin`, delete some rows, check the count, then run `rollback`. What state are the rows in?"
+    answer: "They are all back, as if the deletes had never run"
+    wrong:
+      - "They stay deleted, because rollback only closes the transaction"
+      - "Only the most recent delete is undone, and the older ones stay"
+      - "They are back only if you also run `commit` after the rollback"
+    explanation: "A transaction is atomic: `commit` makes every change in it permanent together, and `rollback` undoes every change in it together."
 updated: '2026-12-08'
 ---
 

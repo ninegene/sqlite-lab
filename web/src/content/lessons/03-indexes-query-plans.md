@@ -5,6 +5,28 @@ order: 3
 minutes: 30
 concepts: ['index', 'EXPLAIN QUERY PLAN', 'scan vs search', 'composite index']
 testedOn: SQLite 3.54.1
+quiz:
+  - question: "`explain query plan` shows `SCAN reading` for a `where` on an unindexed column. What does that mean?"
+    answer: "SQLite reads every row of the table to find the matches"
+    wrong:
+      - "SQLite jumps straight to the matching rows with a sorted structure"
+      - "SQLite read the whole table once and cached it for later queries"
+      - "The query was rejected, and SQLite is showing a fallback plan"
+    explanation: "`SCAN` means every row is read, one after another. `SEARCH` means SQLite used an index or the primary key to go straight to the matches."
+  - question: "A table has an index on `(reader, book)`. Which search cannot use it?"
+    answer: "`where book = 'book7'`, because `book` is not its leftmost column"
+    wrong:
+      - "`where reader = 'reader7'`, because `reader` is not covered alone"
+      - "`where reader = 'reader7' and book = 'book7'`, with both columns"
+      - "`where reader = 'reader7' order by book`, because of the order"
+    explanation: "A multi-column index is sorted by its first column, then the second within it, like a phone book sorted by surname. It helps queries that start from the leftmost columns."
+  - question: "Why not simply add an index on every column?"
+    answer: "Each index takes space and must be updated on every insert, update and delete"
+    wrong:
+      - "SQLite refuses to keep more than three indexes on one table"
+      - "Extra indexes can change which rows a query returns"
+      - "Every index slows down each `select`, even those that never use it"
+    explanation: "Indexes are extra data kept in sync with the table, so writes get slower and the file grows. Reads that do not use an index are not slowed by it, and no index changes the result of a query."
 updated: '2026-12-08'
 ---
 

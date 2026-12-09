@@ -5,6 +5,28 @@ order: 2
 minutes: 35
 concepts: ['SELECT', 'WHERE', 'GROUP BY', 'JOIN', 'NULL']
 testedOn: SQLite 3.54.1
+quiz:
+  - question: "What does `select title from book where genre = null` return?"
+    answer: "No rows, because comparing anything to NULL gives unknown, never true"
+    wrong:
+      - "The books whose genre is empty, because = null matches missing values"
+      - "An error, because the = operator cannot be used with NULL"
+      - "Every book, because NULL is treated as matching any value"
+    explanation: "A comparison with NULL is neither true nor false but unknown, and `where` keeps only true rows. Use `is null` to find missing values."
+  - question: "What is the difference between `where` and `having`?"
+    answer: "`where` filters rows before grouping; `having` filters the groups afterwards"
+    wrong:
+      - "`where` filters rows after grouping; `having` filters them before"
+      - "`where` works on text columns, and `having` works on number columns"
+      - "`having` is only allowed in queries that join two or more tables"
+    explanation: "`where` decides which rows go into the groups, so it cannot use an aggregate such as `count(*)`. `having` looks at each finished group, so it can."
+  - question: "You want every author listed with a book count, including an author with no books. Which query is right?"
+    answer: "A `left join` from author to book, counting with `count(b.id)`"
+    wrong:
+      - "A plain `join`, because it keeps the rows of both tables"
+      - "A `left join` counting with `count(*)`, which gives 0 for that author"
+      - "A `cross join`, because it pairs every author with every book"
+    explanation: "A plain `join` drops authors with no books. After a `left join` the missing author still has one joined row, so `count(*)` gives 1; `count(b.id)` skips the NULL and gives 0."
 updated: '2026-12-08'
 ---
 

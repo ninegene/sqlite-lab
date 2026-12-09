@@ -14,6 +14,16 @@ export async function getStaticPaths() {
 
 const { lesson, previous, next } = Astro.props;
 const { Content } = await render(lesson);
+// Backticks in quiz text mark code. Splitting on them keeps the text safe to render.
+const parts = (text: string) =>
+  text.split('`').map((part, i) => ({ part, code: i % 2 === 1 }));
+const quiz = lesson.data.quiz.map((item) => ({
+  ...item,
+  options: [
+    { value: 'correct', text: item.answer },
+    ...item.wrong.map((text) => ({ value: 'wrong', text })),
+  ],
+}));
 ---
 
 <Layout title={lesson.data.title} description={lesson.data.summary}>
@@ -25,6 +35,50 @@ const { Content } = await render(lesson);
       </p>
       <h1>{lesson.data.title}</h1>
       <Content />
+      <section class="quiz" aria-labelledby="quiz-heading">
+        <h2 id="quiz-heading">Quick quiz</h2>
+        <p class="quiz-intro">
+          {quiz.length} questions. Retry as often as you like; a wrong answer
+          shuffles the options so you have to read them again.
+        </p>
+        <form data-quiz novalidate>
+          {quiz.map((item, index) => (
+            <fieldset data-question data-explanation={item.explanation}>
+              <legend>
+                <span class="quiz-number">{index + 1}</span>
+                <span>
+                  {parts(item.question).map((p) =>
+                    p.code ? <code>{p.part}</code> : p.part,
+                  )}
+                </span>
+              </legend>
+              {item.options.map((option) => (
+                <label>
+                  <input
+                    type="radio"
+                    name={`answer-${index}`}
+                    value={option.value}
+                  />
+                  <span>
+                    {parts(option.text).map((p) =>
+                      p.code ? <code>{p.part}</code> : p.part,
+                    )}
+                  </span>
+                </label>
+              ))}
+              <div class="result" data-question-feedback aria-live="polite" />
+            </fieldset>
+          ))}
+          <button type="submit" class="quiz-submit">
+            Check my answers
+          </button>
+          <div
+            class="result result-total"
+            data-quiz-feedback
+            aria-live="polite"
+          ></div>
+        </form>
+      </section>
       <nav class="pager" aria-label="Lab navigation">
         {previous && (
           <a href={`/lessons/${previous.id}/`}>
@@ -66,5 +120,6 @@ const { Content } = await render(lesson);
   <script>
     import '../../scripts/copy-buttons';
     import '../../scripts/split-pane';
+    import '../../scripts/quiz';
   </script>
 </Layout>
