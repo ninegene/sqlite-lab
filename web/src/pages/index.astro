@@ -16,13 +16,55 @@ const lessons = (await getCollection('lessons')).sort(
       own machine. No account, nothing to install for the browser version.
     </p>
   </section>
+  <section class="progress" aria-labelledby="progress-title" data-progress>
+    <div>
+      <h2 id="progress-title">Your progress</h2>
+      <p>Saved in this browser only. Pass a lab's quiz to complete it.</p>
+    </div>
+    <div class="progress-card">
+      <p>
+        <strong>
+          <span data-count>0</span> of {lessons.length}
+        </strong>{' '}
+        labs completed
+      </p>
+      <div
+        class="progress-track"
+        role="progressbar"
+        aria-label="Labs completed"
+        aria-valuemin="0"
+        aria-valuemax={lessons.length}
+        aria-valuenow="0"
+      >
+        <div data-bar></div>
+      </div>
+      <p class="progress-finished" data-finished hidden>
+        All labs completed. Well done!
+      </p>
+      <div class="progress-actions">
+        <a class="progress-continue" data-continue hidden></a>
+        <button type="button" class="progress-reset" data-reset hidden>
+          Remove my progress
+        </button>
+      </div>
+      <p
+        class="progress-message"
+        role="status"
+        aria-live="polite"
+        data-message
+      ></p>
+    </div>
+  </section>
   <section aria-labelledby="labs">
     <h2 id="labs">Labs</h2>
     <ol class="lab-list">
       {lessons.map((lesson) => (
-        <li>
+        <li data-lab={lesson.id}>
           <a href={`/lessons/${lesson.id}/`}>
             <strong>{lesson.data.title}</strong>
+            <span class="lab-status" data-status hidden>
+              ✓ Completed
+            </span>
             <span>{lesson.data.summary}</span>
             <small>
               {lesson.data.minutes} min · {lesson.data.concepts.join(' · ')}
@@ -32,4 +74,7 @@ const lessons = (await getCollection('lessons')).sort(
       ))}
     </ol>
   </section>
+  <script>
+    import '../scripts/home-progress';
+  </script>
 </Layout>

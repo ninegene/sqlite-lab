@@ -41,7 +41,7 @@ const quiz = lesson.data.quiz.map((item) => ({
           {quiz.length} questions. Retry as often as you like; a wrong answer
           shuffles the options so you have to read them again.
         </p>
-        <form data-quiz novalidate>
+        <form data-quiz data-lab={lesson.id} novalidate>
           {quiz.map((item, index) => (
             <fieldset data-question data-explanation={item.explanation}>
               <legend>

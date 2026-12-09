@@ -90,6 +90,14 @@ not passing.
 - Check every claim in a question or explanation in a native `sqlite3`, like the lab
   blocks, and look at the quiz in a browser after a change.
 
+## Progress
+
+Progress is local only: `web/src/scripts/progress.ts` keeps the ids of labs whose quiz
+was passed in `localStorage` (`sqlite-lab.progress.v1`). The quiz saves on a pass, and
+the home page ("Your progress", `home-progress.ts`) shows the count, a continue link
+and a completed mark per lab. Storage may be blocked, so saving reports failure. There
+is deliberately no export or import.
+
 ## Conventions
 
 - Lessons use the portable SQLite subset: single-quoted strings, no `LIMIT` on

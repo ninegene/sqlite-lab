@@ -145,6 +145,99 @@ h1 {
 .lab-list small {
   color: var(--muted);
 }
+/* Your progress (home page) */
+.progress {
+  display: grid;
+  gap: 0.75rem 2rem;
+  max-width: 48rem;
+  margin-bottom: 2.5rem;
+}
+.progress h2,
+.progress p {
+  margin: 0;
+}
+.progress p {
+  color: var(--muted);
+}
+.progress-card {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+.progress-card strong {
+  color: var(--ink);
+  font-size: 1.15rem;
+}
+.progress-track {
+  height: 0.6rem;
+  margin: 0.6rem 0;
+  border-radius: 999px;
+  background: #e4e7df;
+  overflow: hidden;
+}
+.progress-track div {
+  width: 0;
+  height: 100%;
+  background: var(--good);
+  transition: width 0.4s ease;
+}
+.progress-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+.progress-continue {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.progress-continue:hover {
+  background: var(--green);
+  color: #fff;
+}
+.progress-reset {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.progress-reset:hover {
+  color: var(--bad);
+}
+.progress-finished {
+  color: var(--good-ink);
+  font-weight: 700;
+}
+.progress-message:empty {
+  display: none;
+}
+.lab-status {
+  justify-self: start;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--good-bg);
+  color: var(--good-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.lab-list li[data-done] a {
+  border-color: var(--good);
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-track div {
+    transition: none;
+  }
+}
 .lesson-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
