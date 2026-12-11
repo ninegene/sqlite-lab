@@ -11,7 +11,7 @@ You need [mise](https://mise.jdx.dev) (it installs Node.js and the check tools p
 ```bash
 just install   # tools, dependencies and git hooks
 just fiddle    # build the SQLite shell once
-just dev       # serve the site on http://127.0.0.1:4321
+just dev       # serve the site on http://127.0.0.1:4420
 ```
 
 `just` lists every recipe. `just check` runs what CI runs.
