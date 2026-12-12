@@ -40,6 +40,11 @@ fiddle:
 dev:
     npm run dev --prefix web
 
+# Stop the local development server.
+[group('develop')]
+dev-stop:
+    npm run dev:stop --prefix web
+
 # ---------------------------------------------------------------- Quality
 
 # Run everything CI runs, in CI's order.
