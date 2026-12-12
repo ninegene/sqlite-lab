@@ -19,6 +19,7 @@ it only once the site is public. Every AWS write needs the user's go-ahead.
 
 `just` lists the recipes (`justfile`): `just install` sets up tools, dependencies and
 hooks, `just check` runs what CI runs. The commands below are what the recipes wrap.
+Use `just dev` to start the local site on port 4420 and `just dev-stop` to stop it.
 Hooks (`lefthook.yml`) check staged files and commit messages (Conventional
 Commits); CI repeats them in the `checks` job. Tool versions are pinned in
 `mise.toml`; look them up again before changing them.

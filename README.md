@@ -12,6 +12,7 @@ You need [mise](https://mise.jdx.dev) (it installs Node.js and the check tools p
 just install   # tools, dependencies and git hooks
 just fiddle    # build the SQLite shell once
 just dev       # serve the site on http://127.0.0.1:4420
+just dev-stop      # stop the local development server
 ```
 
 `just` lists every recipe. `just check` runs what CI runs.

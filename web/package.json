@@ -12,6 +12,7 @@
     "format:check": "prettier --check .",
     "predev": "npm run fiddle",
     "dev": "astro dev --host 127.0.0.1",
+    "dev:stop": "astro dev stop",
     "prebuild": "npm run fiddle",
     "build": "astro build",
     "check:csp": "node scripts/check-csp.mjs",
