@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
 
       # Installs the pinned versions from mise.toml (only the check tools, not Node or Pulumi).
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
           install_args: lefthook gitleaks shellcheck shfmt actionlint
 
